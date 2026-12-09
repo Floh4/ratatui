@@ -41,19 +41,50 @@ fn render(frame: &mut Frame, tab_id: usize, tab_names: &Vec<&str>, tab_width: us
     if usize::from(screen_size.width) < (tab_width + 6) {
         panic!("\x1b[1;31mError\x1b[33m: Your Screen is to small!");
     }
-    //let area = Rect::new(3, 3, screen_size.width - 6, screen_size.height - 5);
+    let area = Rect::new(3, 4, screen_size.width - 6, screen_size.height - 5);
     let tab_area = Rect::new(3, 3, tab_width.try_into().unwrap(), 1);
     render_tabs(frame, tab_area, tab_id, tab_names);
+    match tab_id {
+        0 => check_vocab_tab(frame, area),
+        1 => one_tab(frame, area),
+        2 => two_tab(frame, area),
+        3 => three_tab(frame, area),
+        _ => check_vocab_tab(frame, area),
+    }
 }
 
-//fn check_vocab_tab(frame: &mut Frame, area: Rect) {
-//    // check vocab screen
-//}
+fn check_vocab_tab(frame: &mut Frame, area: Rect) {
+    // check vocab screen
+    let window = Block::bordered()
+        .border_style(Style::new().light_blue().bg(Color::Blue));
+    frame.render_widget(window, area);
+}
+
+fn one_tab(frame: &mut Frame, area: Rect) {
+    let window = Block::bordered()
+        .border_style(Style::new().light_green().bg(Color::Green))
+        .title("Second Tab!!!");
+    frame.render_widget(window, area);
+}
+
+fn two_tab(frame: &mut Frame, area: Rect) {
+    let window = Block::bordered()
+        .border_style(Style::new().light_red().bg(Color::Red))
+        .title("Another Tab!!! :)");
+    frame.render_widget(window, area);
+}
+
+fn three_tab(frame: &mut Frame, area: Rect) {
+    let window = Block::bordered()
+        .border_style(Style::new().light_yellow().bg(Color::Yellow))
+        .title("The last tab!!!");
+    frame.render_widget(window, area);
+}
 
 fn render_tabs(frame: &mut Frame, area: Rect, tab_id: usize, tab_names: &Vec<&str>) {
     let tab = Tabs::new(tab_names.clone())
-        .style(Style::new().black().bg(Color::Blue))
-        .highlight_style(Style::default().white().bold().bg(Color::LightBlue))
+        .style(Style::new().black().bg(Color::LightBlue))
+        .highlight_style(Style::default().white().bold().bg(Color::Blue))
         .select(tab_id)
         .divider(" ".bg(Color::Black))
         .padding("", "");
