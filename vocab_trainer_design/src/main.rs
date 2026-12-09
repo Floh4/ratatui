@@ -52,8 +52,8 @@ fn render(frame: &mut Frame, tab_id: usize, tab_names: &Vec<&str>, tab_width: us
 
 fn render_tabs(frame: &mut Frame, area: Rect, tab_id: usize, tab_names: &Vec<&str>) {
     let tab = Tabs::new(tab_names.clone())
-        .style(Style::new().white().bg(Color::Blue))
-        .highlight_style(Style::default().yellow().bg(Color::LightBlue))
+        .style(Style::new().black().bg(Color::Blue))
+        .highlight_style(Style::default().white().bold().bg(Color::LightBlue))
         .select(tab_id)
         .divider(" ".bg(Color::Black))
         .padding("", "");
