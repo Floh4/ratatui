@@ -1,3 +1,90 @@
+// Plan for a input box module:
+// How should it be activated / deactivated?
+//  - make a function that enables it
+//  - if you enter or press esc than you exit it
+// 
+// (how do you get the input? 
+//  - make a function to get the input)
+// 
+// What fields should the stuct InputBox have?
+//  - area
+//  - mode 
+//  - title (not necessary)
+//  - input
+// (- cursor_pos)
+//
+// Mode: 
+//  - Normal: It doesnt take input
+//  - Editing: It takes the Input
+//
+// How is it gonna be rendered?
+//  - render function
+//
+// (  Maybe make it so that if the input box is running the rest is not running
+//    - run() : loop {...} 
+//    - it could be problematic if the rest isnt then rendered...  )
+// 
+// How to Handle Input?
+//  - ...
+
+use ratatui::layout::Rect;
+
+pub struct InputBox {
+    pub area: Rect,
+    pub mode: InputMode,
+    pub title: String,
+    pub input: String,
+}
+
+pub enum InputMode {
+    Normal,
+    Editing,
+}
+
+impl Default for InputBox {
+    fn default() -> Self {
+        InputBox {
+            area: Rect::new(5, 5, 30, 3),
+            title: String::from("Input"),
+            mode: InputMode::Normal,
+            input: String::new(),
+        }
+    }
+}
+
+impl InputBox {
+    pub const fn new() -> InputBox {
+        InputBox {
+            area: Rect::new(5, 5, 30, 3),
+            title: String::new(),
+            mode: InputMode::Normal,
+            input: String::new(),
+        }
+    }
+
+    pub fn from(area: Rect, title: &str) -> InputBox {
+        InputBox {
+            area: area,
+            title: title.to_string(),
+            ..Default::default()
+        }
+    }
+    
+    //pub fn render(&mut self) {
+    //}
+    
+    pub fn enable(&mut self) {
+        self.mode = InputMode::Editing;
+    }
+    
+    // Is this function necessary, when you can just InputBox.input?
+    //pub fn get_input(&mut self) -> String {
+    //    self.input
+    //}
+}
+
+
+/*
 use crossterm::event;
 use ratatui;
 use ratatui::layout::Rect;
@@ -92,3 +179,4 @@ impl InputBox {
     //    frame.render_widget();
     //}
 }
+*/
