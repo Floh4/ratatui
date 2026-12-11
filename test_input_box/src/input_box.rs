@@ -8,6 +8,7 @@
 // 
 // What fields should the stuct InputBox have?
 //  - area
+//  - style
 //  - mode 
 //  - title (not necessary)
 //  - input
@@ -18,19 +19,25 @@
 //  - Editing: It takes the Input
 //
 // How is it gonna be rendered?
-//  - render function
+//  - pub fn render
+//  - highlight the box when in editing mode
+//  - 
 //
 // (  Maybe make it so that if the input box is running the rest is not running
 //    - run() : loop {...} 
 //    - it could be problematic if the rest isnt then rendered...  )
 // 
 // How to Handle Input?
-//  - ...
+//  - add_char: push a char to input
+//  - remove_last: pop last char
+//  - pub read(key): take a KeyEvent as input
 
 use ratatui::layout::Rect;
+use ratatui::style::Style;
 
 pub struct InputBox {
     pub area: Rect,
+    pub style: Style,
     pub mode: InputMode,
     pub title: String,
     pub input: String,
@@ -45,6 +52,7 @@ impl Default for InputBox {
     fn default() -> Self {
         InputBox {
             area: Rect::new(5, 5, 30, 3),
+            style: Style::new(),
             title: String::from("Input"),
             mode: InputMode::Normal,
             input: String::new(),
@@ -56,6 +64,7 @@ impl InputBox {
     pub const fn new() -> InputBox {
         InputBox {
             area: Rect::new(5, 5, 30, 3),
+            style: Style::new(),
             title: String::new(),
             mode: InputMode::Normal,
             input: String::new(),
