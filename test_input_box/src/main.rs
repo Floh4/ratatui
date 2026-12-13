@@ -5,6 +5,7 @@ use ratatui::style::Style;
 use ratatui::widgets::{Block, BorderType};
 
 mod input_box;
+use crate::input_box::InputBox;
 
 fn main() -> Result<()> {
     color_eyre::install()?;
@@ -24,4 +25,8 @@ fn render(frame: &mut Frame) {
         .border_style(Style::new().dark_gray())
         .title("Hello, World!");
     frame.render_widget(block, frame.area());
+    
+    let mut input_box = InputBox::default();
+    input_box.select();
+    input_box.render(frame);
 }
