@@ -85,6 +85,14 @@ impl InputBox {
         }
     }
 
+    pub fn add_char(&mut self, character: char) {
+        self.input.push(character);
+    }
+
+    pub fn del_char(&mut self) {
+        self.input.pop();
+    }
+
     pub fn render(&self, frame: &mut Frame) {
         match self.mode {
             InputMode::Normal => {
