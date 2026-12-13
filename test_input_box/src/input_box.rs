@@ -37,6 +37,7 @@ use ratatui::Frame;
 use ratatui::layout::Rect;
 use ratatui::style::Style;
 use ratatui::widgets::{Block, BorderType, Borders, Paragraph};
+use ratatui::prelude::{Color, Modifier, Span, Line, Text};
 
 pub struct InputBox {
     pub area: Rect,
@@ -46,7 +47,7 @@ pub struct InputBox {
     pub input: String,
 }
 
-pub enum InputMode {
+enum InputMode {
     Normal,
     Editing,
     Selected,
@@ -75,9 +76,10 @@ impl InputBox {
         }
     }
 
-    pub fn from(area: Rect, title: &str) -> InputBox {
+    pub fn create(area: Rect, style: Style, title: &str) -> InputBox {
         InputBox {
             area: area,
+            style: style,
             title: title.to_string(),
             ..Default::default()
         }
@@ -87,10 +89,16 @@ impl InputBox {
         match self.mode {
             InputMode::Normal => {
                 let input = if self.input.is_empty() {
-                    String::from("Press e to start writing")
-                } else {
-                    self.input.clone()
+                    let mut lines = vec![];
+                    lines.push(Line::from(vec![
+                            Span::styled("Press e to start writing", Style::default().fg(Color::Gray).add_modifier(Modifier::ITALIC))
+                    ]));
+                    Text::from(lines)
+                }
+                else {
+                    Text::from(self.input.clone())
                 };
+
                 let input_box = Paragraph::new(input).block(
                     Block::default()
                         .borders(Borders::ALL)
@@ -109,7 +117,18 @@ impl InputBox {
                 frame.render_widget(input_box, self.area);
             }
             InputMode::Selected => {
-                let input_box = Paragraph::new(self.input.clone()).style(self.style).block(
+                let input = if self.input.is_empty() {
+                    let mut lines = vec![];
+                    lines.push(Line::from(vec![
+                            Span::styled("Press e to start writing", self.style.fg(Color::Gray).add_modifier(Modifier::ITALIC))
+                    ]));
+                    Text::from(lines)
+                }
+                else {
+                    Text::from(self.input.clone())
+                };
+
+                let input_box = Paragraph::new(input).style(self.style).block(
                     Block::default()
                         .borders(Borders::ALL)
                         .title(self.title.clone())
@@ -124,10 +143,13 @@ impl InputBox {
         self.mode = InputMode::Editing;
     }
 
-    // Is this function necessary, when you can just InputBox.input?
-    //pub fn get_input(&mut self) -> String {
-    //    self.input
-    //}
+    pub fn select(&mut self) {
+        self.mode = InputMode::Selected;
+    }
+
+    pub fn disable(&mut self) {
+        self.mode = InputMode::Normal;
+    }
 }
 
 /*
