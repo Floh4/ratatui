@@ -34,6 +34,7 @@
 
 use ratatui::layout::Rect;
 use ratatui::style::Style;
+use ratatui::Frame;
 
 pub struct InputBox {
     pub area: Rect,
@@ -79,8 +80,16 @@ impl InputBox {
         }
     }
     
-    //pub fn render(&mut self) {
-    //}
+    pub fn render(&mut self, frame: Frame) {
+        match self.mode {
+            InputMode::Normal => {
+                // the box is not highlighted / selected
+            },
+            InputMode::Editing => {
+                // the box is highlighted / selected
+            }
+        }
+    }
     
     pub fn enable(&mut self) {
         self.mode = InputMode::Editing;
