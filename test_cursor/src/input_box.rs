@@ -93,6 +93,21 @@ impl InputBox {
         self.input.pop();
     }
 
+    pub fn set_style(mut self, new_style: Style) -> Self {
+        self.style = new_style;
+        self
+    }
+
+    pub fn set_title(mut self, new_title: &str) -> Self {
+        self.title = new_title.to_string();
+        self
+    }
+
+    pub fn set_area(mut self, new_area: Rect) -> Self {
+        self.area = new_area;
+        self
+    }
+
     pub fn render(&self, frame: &mut Frame) {
         match self.mode {
             InputMode::Normal => {
