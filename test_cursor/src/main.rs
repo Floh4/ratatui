@@ -1,9 +1,9 @@
 use color_eyre::Result;
 use crossterm::event;
 use ratatui::Frame;
+use ratatui::prelude::{Modifier, Position};
 use ratatui::style::Style;
 use ratatui::widgets::{Block, BorderType};
-use ratatui::prelude::{Position, Modifier};
 
 mod input_box;
 use crate::input_box::InputBox;
@@ -30,11 +30,10 @@ fn render(frame: &mut Frame) {
         .title("Hello, World!");
     frame.render_widget(block, frame.area());
 
-    let pos = Position::new(5, 5);
+    let pos = Position::new(10, 6);
     frame.set_cursor_position(pos);
 
-    let mut input_box = InputBox::default()
-        .set_style(Style::default().yellow().add_modifier(Modifier::RAPID_BLINK));
+    let mut input_box = InputBox::default().set_style(Style::default().yellow());
     input_box.select();
     input_box.render(frame);
 }
