@@ -6,6 +6,9 @@ use ratatui::widgets::{Block, BorderType, Tabs};
 use ratatui::{Frame};
 use ratatui::prelude::Stylize;
 
+mod input_box;
+use crate::input_box::InputBox;
+
 fn main() -> Result<()> {
     color_eyre::install()?;
 
