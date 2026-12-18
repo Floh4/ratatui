@@ -58,9 +58,14 @@ fn render(frame: &mut Frame, tab_id: usize, tab_names: &Vec<&str>, tab_width: us
 
 fn check_vocab_tab(frame: &mut Frame, area: Rect) {
     // check vocab screen
+    let style = Style::new().light_blue().bg(Color::Blue);
     let window = Block::bordered()
-        .border_style(Style::new().light_blue().bg(Color::Blue));
+        .border_style(style);
     frame.render_widget(window, area);
+
+    let input_box_area = Rect::new(area.x + 5, area.y + 3, area.width - 10, area.height - 6);
+    let mut input_box = InputBox::create(input_box_area, style, "Input");
+    input_box.render(frame);
 }
 
 fn one_tab(frame: &mut Frame, area: Rect) {
