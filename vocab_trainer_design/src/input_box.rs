@@ -6,7 +6,8 @@ use ratatui::prelude::{Color, Modifier, Span, Line, Text};
 
 pub struct InputBox {
     pub area: Rect,
-    pub style: Style,
+    pub selected_style: Style,
+    pub normal_style: Style,
     pub mode: InputMode,
     pub title: String,
     pub input: String,
@@ -22,7 +23,8 @@ impl Default for InputBox {
     fn default() -> Self {
         InputBox {
             area: Rect::new(5, 5, 30, 3),
-            style: Style::new(),
+            selected_style: Style::new(),
+            normal_style: Style::new(),
             title: String::from("Input"),
             mode: InputMode::Normal,
             input: String::new(),
@@ -34,17 +36,19 @@ impl InputBox {
     pub const fn new() -> InputBox {
         InputBox {
             area: Rect::new(5, 5, 30, 3),
-            style: Style::new(),
+            selected_style: Style::new(),
+            normal_style: Style::new(),
             title: String::new(),
             mode: InputMode::Normal,
             input: String::new(),
         }
     }
 
-    pub fn create(area: Rect, style: Style, title: &str) -> InputBox {
+    pub fn create(area: Rect, style: Style, normal_style: Style, title: &str) -> InputBox {
         InputBox {
             area: area,
-            style: style,
+            selected_style: style,
+            normal_style: normal_style,
             title: title.to_string(),
             ..Default::default()
         }
@@ -72,7 +76,7 @@ impl InputBox {
                     Text::from(self.input.clone())
                 };
 
-                let input_box = Paragraph::new(input).block(
+                let input_box = Paragraph::new(input).style(self.normal_style).block(
                     Block::default()
                         .borders(Borders::ALL)
                         .title(self.title.clone())
@@ -81,7 +85,7 @@ impl InputBox {
                 frame.render_widget(input_box, self.area);
             }
             InputMode::Editing => {
-                let input_box = Paragraph::new(self.input.clone()).style(self.style).block(
+                let input_box = Paragraph::new(self.input.clone()).style(self.selected_style).block(
                     Block::default()
                         .borders(Borders::ALL)
                         .title(self.title.clone())
@@ -93,7 +97,7 @@ impl InputBox {
                 let input = if self.input.is_empty() {
                     let mut lines = vec![];
                     lines.push(Line::from(vec![
-                            Span::styled("Press e to start writing", self.style.fg(Color::Gray).add_modifier(Modifier::ITALIC))
+                            Span::styled("Press e to start writing", self.selected_style.fg(Color::Gray).add_modifier(Modifier::ITALIC))
                     ]));
                     Text::from(lines)
                 }
@@ -101,7 +105,7 @@ impl InputBox {
                     Text::from(self.input.clone())
                 };
 
-                let input_box = Paragraph::new(input).style(self.style).block(
+                let input_box = Paragraph::new(input).style(self.selected_style).block(
                     Block::default()
                         .borders(Borders::ALL)
                         .title(self.title.clone())

@@ -63,8 +63,12 @@ fn check_vocab_tab(frame: &mut Frame, area: Rect) {
         .border_style(style);
     frame.render_widget(window, area);
 
+    let style = Style::new().light_blue().bold();
+    let unsel_style = Style::new().blue();
     let input_box_area = Rect::new(area.x + 5, area.y + 3, area.width - 10, area.height - 6);
-    let mut input_box = InputBox::create(input_box_area, style, "Input");
+    
+    let mut input_box = InputBox::create(input_box_area, style, unsel_style, "Input");
+    input_box.select();
     input_box.render(frame);
 }
 
