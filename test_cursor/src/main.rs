@@ -30,7 +30,7 @@ fn render(frame: &mut Frame) {
         .title("Hello, World!");
     frame.render_widget(block, frame.area());
 
-    let pos = Position::new(10, 6);
+    let pos = Position::new(10, 5);
     frame.set_cursor_position(pos);
 
     let mut input_box = InputBox::default().set_style(Style::default().yellow());
