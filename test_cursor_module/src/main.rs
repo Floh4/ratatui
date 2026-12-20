@@ -9,6 +9,7 @@ use ratatui::widgets::{Block, BorderType, Tabs};
 mod cursor;
 mod input_box;
 
+use crate::cursor::Cursor;
 use crate::input_box::InputBox;
 
 fn main() -> Result<()> {
@@ -56,6 +57,11 @@ fn render(frame: &mut Frame, tab_id: usize, tab_names: &Vec<&str>, tab_width: us
         3 => three_tab(frame, area),
         _ => check_vocab_tab(frame, area),
     }
+
+    let mut cursor = Cursor::new();
+    cursor.blink();
+    cursor.move_to(5, 5);
+    cursor.render(frame);
 }
 
 fn check_vocab_tab(frame: &mut Frame, area: Rect) {
