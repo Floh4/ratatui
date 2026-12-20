@@ -1,8 +1,8 @@
 use ratatui::Frame;
 use ratatui::layout::Rect;
+use ratatui::prelude::{Color, Line, Modifier, Span, Text};
 use ratatui::style::Style;
 use ratatui::widgets::{Block, BorderType, Borders, Paragraph};
-use ratatui::prelude::{Color, Modifier, Span, Line, Text};
 
 pub struct InputBox {
     pub area: Rect,
@@ -13,7 +13,7 @@ pub struct InputBox {
     pub input: String,
 }
 
-enum InputMode {
+pub enum InputMode {
     Normal,
     Editing,
     Selected,
@@ -67,12 +67,14 @@ impl InputBox {
             InputMode::Normal => {
                 let input = if self.input.is_empty() {
                     let mut lines = vec![];
-                    lines.push(Line::from(vec![
-                            Span::styled("Press e to start writing", Style::default().fg(Color::Gray).add_modifier(Modifier::ITALIC))
-                    ]));
+                    lines.push(Line::from(vec![Span::styled(
+                        "Press e to start writing",
+                        Style::default()
+                            .fg(Color::Gray)
+                            .add_modifier(Modifier::ITALIC),
+                    )]));
                     Text::from(lines)
-                }
-                else {
+                } else {
                     Text::from(self.input.clone())
                 };
 
@@ -85,23 +87,27 @@ impl InputBox {
                 frame.render_widget(input_box, self.area);
             }
             InputMode::Editing => {
-                let input_box = Paragraph::new(self.input.clone()).style(self.selected_style).block(
-                    Block::default()
-                        .borders(Borders::ALL)
-                        .title(self.title.clone())
-                        .border_type(BorderType::Rounded),
-                );
+                let input_box = Paragraph::new(self.input.clone())
+                    .style(self.selected_style)
+                    .block(
+                        Block::default()
+                            .borders(Borders::ALL)
+                            .title(self.title.clone())
+                            .border_type(BorderType::Rounded),
+                    );
                 frame.render_widget(input_box, self.area);
             }
             InputMode::Selected => {
                 let input = if self.input.is_empty() {
                     let mut lines = vec![];
-                    lines.push(Line::from(vec![
-                            Span::styled("Press e to start writing", self.selected_style.fg(Color::Gray).add_modifier(Modifier::ITALIC))
-                    ]));
+                    lines.push(Line::from(vec![Span::styled(
+                        "Press e to start writing",
+                        self.selected_style
+                            .fg(Color::Gray)
+                            .add_modifier(Modifier::ITALIC),
+                    )]));
                     Text::from(lines)
-                }
-                else {
+                } else {
                     Text::from(self.input.clone())
                 };
 
