@@ -59,7 +59,7 @@ fslkdfjlsökjfklajsdfölkjsödlkfjölkj")
     frame.render_widget(paragraph, paragraph_area);
 
     // Test Cell
-    frame.buffer_mut()[(5, 5)].set_char('H').set_style(Style::new().light_blue().on_gray());
+    frame.buffer_mut()[(5, 5)].set_char('H').set_style(Style::new().light_blue().on_gray().rapid_blink());
 
 }
 

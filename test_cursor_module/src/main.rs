@@ -8,6 +8,7 @@ use ratatui::widgets::{Block, BorderType, Tabs};
 
 mod cursor;
 mod input_box;
+mod fps;
 
 use crate::cursor::Cursor;
 use crate::input_box::InputBox;
