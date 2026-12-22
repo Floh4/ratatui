@@ -42,7 +42,7 @@ fn render(frame: &mut Frame) {
 fslkdfjlsökjfklajsdfölkjsödlkfjölkj",
     )
     .block(Block::bordered().title("A paragraph"))
-    .style(Style::new().blue().on_red().add_modifier(Modifier::RAPID_BLINK))
+    .style(Style::new().blue().on_red())
     .wrap(Wrap { trim: true });
     //let paragraph_area1 = Layout::default()
     //    .direction(Direction::Horizontal)
@@ -84,3 +84,5 @@ fslkdfjlsökjfklajsdfölkjsödlkfjölkj",
         .set_char('H')
         .set_style(Style::new().light_blue().on_gray().slow_blink());
 }
+
+// Note: Using termux, rapid_blink modifier wont work
