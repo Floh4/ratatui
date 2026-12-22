@@ -119,12 +119,21 @@ impl Cursor {
             CursorMode::Blinking => self.style.rapid_blink(),
             _ => self.style.not_rapid_blink(),
         };
+        // check if the position is inside the screen, to not panic
+        if self.position.x > frame.area().x || self.position.y > frame.area().y {
+            // the position is outside the screen
+
+        // draws
+        frame.buffer_mut()[(0, 0)].set_char('A').set_style(Style::default().red().on_light_red().rapid_blink());        
+
+
+
         // get the buffer
-        let buffer = frame.buffer_mut();
-        let mut default_cell = Cell::default();
-        let mut cell: &mut Cell = buffer.cell_mut(self.position).unwrap_or(&mut default_cell);
-        cell.set_style(self.style);
-        cell.set_symbol(self.symbol.clone().unwrap_or("".to_string()).as_str());
+        //let buffer = frame.buffer_mut();
+        //let mut default_cell = Cell::default();
+        //let mut cell: &mut Cell = buffer.cell_mut(self.position).unwrap_or(&mut default_cell);
+        //cell.set_style(self.style);
+        //cell.set_symbol(self.symbol.clone().unwrap_or("".to_string()).as_str());
         // get the cell at cursors position
         //let mut cell = match buffer.cell(self.position) {
         //    Some(cell) => cell,
