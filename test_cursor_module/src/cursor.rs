@@ -47,24 +47,30 @@
 //
 //
 use ratatui::Frame;
-use ratatui::buffer::Cell;
-use ratatui::layout::{Position, Rect};
-use ratatui::prelude::{Size, Style};
+use ratatui::layout::Position;
+use ratatui::prelude::Style;
+
+use crate::fps::Fps;
+use crate::fps::SetFps;
 
 pub struct Cursor {
     pub position: Position,
     pub style: Style,
     pub symbol: Option<String>,
     pub mode: CursorMode,
-    //last_position: Position,
-    //original_cell: Cell,
-    //changed_pos: bool,
+    fps: Fps,
+    render_mode: RenderMode,
 }
 
 pub enum CursorMode {
     Shown,
     Hidden,
-    Blinking,
+    Blinking(u32), //  how many frames the cursor should be shown
+}
+
+enum RenderMode {
+    Show,
+    Hide,
 }
 
 impl Cursor {
@@ -74,8 +80,8 @@ impl Cursor {
             style: Style::new(),
             symbol: None,
             mode: CursorMode::Hidden,
-            //last_position: Position::default(),
-            //original_cell: Cell::new(""),
+            fps: Fps::from(60),
+            render_mode: RenderMode::Hide,
         }
     }
 
@@ -87,8 +93,8 @@ impl Cursor {
         self.mode = CursorMode::Hidden;
     }
 
-    pub fn blink(&mut self) {
-        self.mode = CursorMode::Blinking;
+    pub fn blink(&mut self, rate: u32) {
+        self.mode = CursorMode::Blinking(rate);
     }
 
     pub fn set_style(&mut self, new_style: Style) {
@@ -96,64 +102,74 @@ impl Cursor {
     }
 
     pub fn move_to(&mut self, new_x: u16, new_y: u16) {
-        //    // change last_position to the current position
-        //    self.last_position = self.position;
-
         // apply the new position
         self.position = Position::new(new_x, new_y);
     }
 
     pub fn move_relative(&mut self, relative_x: u16, relative_y: u16) {
-        //    // update the last position
-        //    self.last_position = self.position;
-
         // move the cursor
         self.position.x += relative_x;
         self.position.y += relative_y;
     }
 
-    // render the cursor
-    pub fn render(&self, frame: &mut Frame) {
-        // make the cursor blinking
-        let _ = match self.mode {
-            CursorMode::Blinking => self.style.rapid_blink(),
-            _ => self.style.not_rapid_blink(),
+    pub fn set_fps(&mut self, fps: f32) {
+        self.fps.set_fps(fps);
+    }
+
+    fn toggle_visibility(&mut self) {
+        self.mode = match self.mode {
+            CursorMode::Shown => CursorMode::Hidden,
+            CursorMode::Hidden => CursorMode::Shown,
+            CursorMode::Blinking(rate) => CursorMode::Blinking(rate),
         };
+        self.render_mode = match self.render_mode {
+            RenderMode::Show => RenderMode::Hide,
+            RenderMode::Hide => RenderMode::Show,
+        };
+    }
+
+    // render the cursor
+    pub fn render(&mut self, frame: &mut Frame) {
         // check if the position is inside the screen, to not panic
         if self.position.x > frame.area().x || self.position.y > frame.area().y {
             // the position is outside the screen
+            self.position = Position::new(0, 0);
+        }
 
-        // draws
-        frame.buffer_mut()[(0, 0)].set_char('A').set_style(Style::default().red().on_light_red().rapid_blink());        
+        match self.mode {
+            CursorMode::Hidden => {
+                self.render_mode = RenderMode::Hide;
+            }
+            CursorMode::Shown => {
+                self.render_mode = RenderMode::Show;
+            }
+            CursorMode::Blinking(rate) => {
+                if self.fps.frame_count % rate as u64 == 0 {
+                    self.toggle_visibility();
+                }
+            }
+        }
 
+        match self.render_mode {
+            RenderMode::Hide => {
+                return;
+            }
+            RenderMode::Show => {}
+        }
 
-
-        // get the buffer
-        //let buffer = frame.buffer_mut();
-        //let mut default_cell = Cell::default();
-        //let mut cell: &mut Cell = buffer.cell_mut(self.position).unwrap_or(&mut default_cell);
-        //cell.set_style(self.style);
-        //cell.set_symbol(self.symbol.clone().unwrap_or("".to_string()).as_str());
-        // get the cell at cursors position
-        //let mut cell = match buffer.cell(self.position) {
-        //    Some(cell) => cell,
-        //    None => &Cell::default(),
-        //};
-        //// render
-        //cell.set_style(self.style);
-        //let _ = match self.symbol {
-        //    Some(ref symbol) => cell.set_symbol(&symbol),
-        //    None => {&mut Cell::default()},
-        //};
+        // draw
+        match self.symbol {
+            Some(ref s) => {
+                frame.buffer_mut()[self.position]
+                    .set_symbol(&s)
+                    .set_style(self.style);
+            }
+            None => {
+                frame.buffer_mut()[self.position].set_style(self.style);
+            }
+        }
+        self.fps.sleep();
     }
-
-    //fn update_original_cell(&mut self) {
-    //    // update the original cell, when position changed
-    //    // needs a frame to get the cell...
-    //    fl
-    //}
-    //
-    //    fn update(&mut self) {
-    //
-    //    }
 }
+
+// TODO: make a fps minimum -> not less than 30 fps -> weird things start to happen...

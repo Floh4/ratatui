@@ -7,8 +7,8 @@ use ratatui::style::{Color, Style};
 use ratatui::widgets::{Block, BorderType, Tabs};
 
 mod cursor;
-mod input_box;
 mod fps;
+mod input_box;
 
 use crate::cursor::Cursor;
 use crate::input_box::InputBox;
@@ -16,6 +16,7 @@ use crate::input_box::InputBox;
 fn main() -> Result<()> {
     color_eyre::install()?;
 
+    // tabs
     let mut tab_id = 0;
     let tab_names = vec![" Tab1 ", " Tab2 ", " Tab3 ", " Tab4 "];
     let tab_amount = tab_names.len();
@@ -23,6 +24,8 @@ fn main() -> Result<()> {
     for name in &tab_names {
         tab_width += name.chars().count();
     }
+
+    // run
     ratatui::run(|terminal| {
         loop {
             terminal.draw(|frame| render(frame, tab_id, &tab_names, tab_width))?;
@@ -60,7 +63,8 @@ fn render(frame: &mut Frame, tab_id: usize, tab_names: &Vec<&str>, tab_width: us
     }
 
     let mut cursor = Cursor::new();
-    cursor.blink();
+    cursor.set_fps(30.0);
+    cursor.blink(10);
     cursor.move_to(5, 5);
     cursor.render(frame);
 }
