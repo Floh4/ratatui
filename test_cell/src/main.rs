@@ -2,7 +2,7 @@ use color_eyre::Result;
 use crossterm::event;
 use ratatui::Frame;
 use ratatui::layout::{Constraint, Direction, Layout};
-use ratatui::style::Style;
+use ratatui::style::{Style, Modifier};
 use ratatui::widgets::{Block, BorderType, Paragraph, Wrap};
 
 mod fps;
@@ -17,6 +17,7 @@ fn main() -> Result<()> {
             if event::read()?.is_key_press() {
                 break Ok(());
             }
+            clock.tick(60.0);
         }
     })
 }
@@ -41,7 +42,7 @@ fn render(frame: &mut Frame) {
 fslkdfjlsökjfklajsdfölkjsödlkfjölkj",
     )
     .block(Block::bordered().title("A paragraph"))
-    .style(Style::new().blue().on_red())
+    .style(Style::new().blue().on_red().add_modifier(Modifier::RAPID_BLINK))
     .wrap(Wrap { trim: true });
     //let paragraph_area1 = Layout::default()
     //    .direction(Direction::Horizontal)
