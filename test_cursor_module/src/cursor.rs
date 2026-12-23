@@ -47,12 +47,14 @@
 //
 //
 use ratatui::Frame;
-use ratatui::layout::Position;
+use ratatui::layout::{Position, Rect};
 use ratatui::prelude::Style;
+use ratatui::widgets::{Block, Paragraph, Wrap};
 
 use crate::fps::Fps;
 use crate::fps::SetFps;
 
+#[derive(Debug)]
 pub struct Cursor {
     pub position: Position,
     pub style: Style,
@@ -62,12 +64,14 @@ pub struct Cursor {
     render_mode: RenderMode,
 }
 
+#[derive(Debug)]
 pub enum CursorMode {
     Shown,
     Hidden,
     Blinking(u32), //  how many frames the cursor should be shown
 }
 
+#[derive(Debug)]
 enum RenderMode {
     Show,
     Hide,
@@ -130,11 +134,26 @@ impl Cursor {
 
     // render the cursor
     pub fn render(&mut self, frame: &mut Frame) {
+        let debug = Paragraph::new(format!("{:#?}", self.position))
+            .block(Block::bordered())
+            .wrap(Wrap { trim: false });
+        frame.render_widget(debug, Rect::new(10, 10, 100, 10));
+
         // check if the position is inside the screen, to not panic
-        if self.position.x > frame.area().x || self.position.y > frame.area().y {
+        if self.position.x > frame.area().width || self.position.y > frame.area().height {
             // the position is outside the screen
             self.position = Position::new(0, 0);
         }
+
+        let debug2 = Paragraph::new(format!(
+            "{:?}; {:?}; {:?}",
+            self.position,
+            frame.area(),
+            self
+        ))
+        .block(Block::bordered())
+        .wrap(Wrap { trim: false });
+        frame.render_widget(debug2, Rect::new(10, 21, 100, 10));
 
         match self.mode {
             CursorMode::Hidden => {
@@ -152,22 +171,23 @@ impl Cursor {
 
         match self.render_mode {
             RenderMode::Hide => {
-                return;
+                frame.buffer_mut()[self.position].set_style(Style::default());
             }
-            RenderMode::Show => {}
+            RenderMode::Show => {
+                // draw
+                match self.symbol {
+                    Some(ref s) => {
+                        frame.buffer_mut()[self.position]
+                            .set_symbol(&s)
+                            .set_style(self.style);
+                    }
+                    None => {
+                        frame.buffer_mut()[self.position].set_style(self.style);
+                    }
+                }
+            }
         }
 
-        // draw
-        match self.symbol {
-            Some(ref s) => {
-                frame.buffer_mut()[self.position]
-                    .set_symbol(&s)
-                    .set_style(self.style);
-            }
-            None => {
-                frame.buffer_mut()[self.position].set_style(self.style);
-            }
-        }
         self.fps.sleep();
     }
 }

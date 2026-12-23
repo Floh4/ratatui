@@ -25,10 +25,18 @@ fn main() -> Result<()> {
         tab_width += name.chars().count();
     }
 
+    let mut cursor = Cursor::new();
     // run
     ratatui::run(|terminal| {
         loop {
-            terminal.draw(|frame| render(frame, tab_id, &tab_names, tab_width))?;
+            terminal.draw(|frame| {
+                render(frame, tab_id, &tab_names, tab_width);
+                cursor.set_fps(60.0);
+                cursor.move_to(5, 5);
+                cursor.set_style(Style::default().yellow().on_red());
+                cursor.blink(10);
+                cursor.render(frame);
+            })?;
             if let Some(key) = event::read()?.as_key_press_event() {
                 match key.code {
                     KeyCode::Left => tab_id = (tab_id + 3) % tab_amount,
@@ -61,12 +69,6 @@ fn render(frame: &mut Frame, tab_id: usize, tab_names: &Vec<&str>, tab_width: us
         3 => three_tab(frame, area),
         _ => check_vocab_tab(frame, area),
     }
-
-    let mut cursor = Cursor::new();
-    cursor.set_fps(30.0);
-    cursor.blink(10);
-    cursor.move_to(5, 5);
-    cursor.render(frame);
 }
 
 fn check_vocab_tab(frame: &mut Frame, area: Rect) {
