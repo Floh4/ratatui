@@ -1,13 +1,28 @@
 use color_eyre::Result;
 use crossterm::event::{self, KeyCode};
+use ratatui::Frame;
 use ratatui::layout::Rect;
-use ratatui::style::{Style, Color};
-use ratatui::widgets::{Block, BorderType, Tabs};
-use ratatui::{Frame};
 use ratatui::prelude::Stylize;
+use ratatui::style::{Color, Style};
+use ratatui::widgets::{Block, BorderType, Tabs};
 
+// Input Box
 mod input_box;
 use crate::input_box::InputBox;
+
+// Cursor
+use crossterm::cursor::*;
+use crossterm::execute;
+use std::io;
+
+// struct for the App
+//
+/*
+struct App {
+    cursor_pos: (u32, u32),
+    selected_tab_id: u32,
+}
+*/
 
 fn main() -> Result<()> {
     color_eyre::install()?;
@@ -59,14 +74,13 @@ fn render(frame: &mut Frame, tab_id: usize, tab_names: &Vec<&str>, tab_width: us
 fn check_vocab_tab(frame: &mut Frame, area: Rect) {
     // check vocab screen
     let style = Style::new().light_blue().bg(Color::Blue);
-    let window = Block::bordered()
-        .border_style(style);
+    let window = Block::bordered().border_style(style);
     frame.render_widget(window, area);
 
     let style = Style::new().light_blue().bold();
     let unsel_style = Style::new().blue();
     let input_box_area = Rect::new(area.x + 5, area.y + 3, area.width - 10, area.height - 6);
-    
+
     let mut input_box = InputBox::create(input_box_area, style, unsel_style, "Input");
     input_box.select();
     input_box.render(frame);
