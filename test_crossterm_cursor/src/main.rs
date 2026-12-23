@@ -7,7 +7,7 @@ use ratatui::style::{Color, Style};
 use ratatui::widgets::{Block, BorderType, Tabs};
 
 // For cursor
-use crossterm::cursor::{EnableBlinking, MoveTo, Show};
+use crossterm::cursor::*;
 use crossterm::execute;
 use std::io::stdout;
 
@@ -28,7 +28,7 @@ fn main() -> Result<()> {
     ratatui::run(|terminal| {
         loop {
             terminal.draw(|frame| render(frame, tab_id, &tab_names, tab_width))?;
-            execute!(stdout(), Show, MoveTo(15, 10))?;
+            execute!(stdout(), Show, MoveTo(15, 10), SetCursorStyle::BlinkingBar)?;
             if let Some(key) = event::read()?.as_key_press_event() {
                 match key.code {
                     KeyCode::Left => tab_id = (tab_id + 3) % tab_amount,
