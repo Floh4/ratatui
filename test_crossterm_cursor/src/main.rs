@@ -27,8 +27,8 @@ fn main() -> Result<()> {
 
     ratatui::run(|terminal| {
         loop {
-            execute!(stdout(), Show, MoveTo(15, 10), EnableBlinking)?;
             terminal.draw(|frame| render(frame, tab_id, &tab_names, tab_width))?;
+            execute!(stdout(), Show, MoveTo(15, 10))?;
             if let Some(key) = event::read()?.as_key_press_event() {
                 match key.code {
                     KeyCode::Left => tab_id = (tab_id + 3) % tab_amount,
