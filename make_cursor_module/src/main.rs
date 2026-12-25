@@ -12,9 +12,7 @@ mod input_box;
 use crate::input_box::InputBox;
 
 // Cursor
-use crossterm::cursor::*;
-use crossterm::execute;
-use std::io;
+mod cursor;
 
 // struct for the App
 // - cursor_pos
