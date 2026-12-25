@@ -13,7 +13,7 @@ pub struct InputBox {
     pub input: String,
 }
 
-enum InputMode {
+pub enum InputMode {
     Normal,
     Editing,
     Selected,

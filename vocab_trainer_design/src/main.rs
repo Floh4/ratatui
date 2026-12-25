@@ -1,5 +1,6 @@
 use color_eyre::Result;
 use crossterm::event::{self, KeyCode};
+use ratatui::DefaultTerminal;
 use ratatui::Frame;
 use ratatui::layout::Rect;
 use ratatui::prelude::Stylize;
@@ -16,14 +17,90 @@ use crossterm::execute;
 use std::io;
 
 // struct for the App
+// - cursor_pos
+// - selected_tab_id
+// (- colorscheme)
 //
-/*
+//
+
+#[derive(Debug)]
 struct App {
     cursor_pos: (u32, u32),
     selected_tab_id: u32,
+    tabs: Vec<String>,
 }
-*/
 
+impl App {
+    // create a new app
+    const fn new() -> Self {
+        Self {
+            cursor_pos: (3, 3),
+            selected_tab_id: 0,
+            tabs: vec![],
+        }
+    }
+
+    // run the app
+    fn run(mut self, terminal: &mut DefaultTerminal) -> Result<()> {
+        // main loop
+        loop {
+            // draw
+            terminal.draw(|frame| self.render(frame))?;
+
+            // check user input
+            if let Some(_) = event::read()?.as_key_press_event() {
+                break Ok(());
+            }
+        }
+    }
+
+    fn render(&mut self, frame: &mut Frame) {
+        self.tabs = vec![" Tab1 ", " Tab2 ", " Tab3 ", " Tab4 "]
+            .into_iter()
+            .map(|s| s.to_string())
+            .collect();
+        Self::render_outline(frame);
+        self.render_tabs(frame);
+    }
+
+    fn render_outline(frame: &mut Frame) {
+        let vocab_trainer_border = Block::bordered()
+            .border_type(BorderType::Rounded)
+            .border_style(Style::new().yellow())
+            .title("Vocab Trainer");
+        frame.render_widget(vocab_trainer_border, frame.area());
+    }
+
+    fn render_tabs(&mut self, frame: &mut Frame) {
+        // exit if there are no tabs
+        if self.tabs.len() == 0 {
+            return;
+        }
+        // width of the tab bar
+        let mut tab_width = self.tabs.len() - 1; // add the space between the tabs
+        for name in &self.tabs {
+            tab_width += name.chars().count(); // add the length of the tab names
+        }
+        // size of tab bar
+        let tab_area = Rect::new(3, 3, tab_width.try_into().unwrap(), 1);
+
+        let tab = Tabs::new(self.tabs.clone())
+            .style(Style::new().black().bg(Color::LightBlue))
+            .highlight_style(Style::default().white().bold().bg(Color::Blue))
+            .select(self.selected_tab_id as usize)
+            .divider(" ".bg(Color::Black))
+            .padding("", "");
+        frame.render_widget(tab, tab_area);
+    }
+}
+
+fn main() -> Result<()> {
+    color_eyre::install()?;
+
+    ratatui::run(|terminal| App::new().run(terminal))
+}
+
+/*
 fn main() -> Result<()> {
     color_eyre::install()?;
 
@@ -116,3 +193,4 @@ fn render_tabs(frame: &mut Frame, area: Rect, tab_id: usize, tab_names: &Vec<&st
         .padding("", "");
     frame.render_widget(tab, area);
 }
+*/
