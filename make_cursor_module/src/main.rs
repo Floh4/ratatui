@@ -27,9 +27,7 @@ struct App {
     selected_tab_id: u32,
     tabs: Vec<String>,
     main_area: Rect,
-    cursor_position: CursorPosition, /*
-                                     Not a direct position. It is used for cursor behavior when pressing keys
-                                     */
+    cursor_position: CursorPosition, // Not a direct position. It is used for cursor behavior when pressing keys
 }
 
 #[derive(Debug)]
