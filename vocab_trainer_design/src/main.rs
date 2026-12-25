@@ -28,6 +28,16 @@ struct App {
     cursor_pos: (u32, u32),
     selected_tab_id: u32,
     tabs: Vec<String>,
+    main_area: Rect,
+    cursor_position: CursorPosition, /*
+                                     Not a direct position. It is used for cursor behavior when pressing keys
+                                     */
+}
+
+#[derive(Debug)]
+enum CursorPosition {
+    OnTabBar,
+    OnInputBox(InputBox),
 }
 
 impl App {
@@ -37,7 +47,21 @@ impl App {
             cursor_pos: (3, 3),
             selected_tab_id: 0,
             tabs: vec![],
+            main_area: Rect::new(0, 0, 10, 10),
+            cursor_position: CursorPosition::OnTabBar,
         }
+    }
+
+    fn set_tabs(mut self, tabs: Vec<&str>) -> Self {
+        // convert them to string
+        self.tabs = tabs.into_iter().map(|s| s.to_string()).collect();
+        // add space before and after the tab to look better
+        self.tabs = self
+            .tabs
+            .iter()
+            .map(|s| " ".to_string() + &s + " ")
+            .collect();
+        self
     }
 
     // run the app
@@ -48,19 +72,32 @@ impl App {
             terminal.draw(|frame| self.render(frame))?;
 
             // check user input
-            if let Some(_) = event::read()?.as_key_press_event() {
-                break Ok(());
+            if let Some(key) = event::read()?.as_key_press_event() {
+                match self.cursor_position {
+                    CursorPosition::OnTabBar => match key.code {
+                        KeyCode::Left => {
+                            self.selected_tab_id = (self.selected_tab_id + self.tabs.len() as u32
+                                - 1)
+                                % self.tabs.len() as u32
+                        }
+                        KeyCode::Right => {
+                            self.selected_tab_id =
+                                (self.selected_tab_id + 1) % self.tabs.len() as u32
+                        }
+                        KeyCode::Char('q') => break Ok(()),
+                        _ => break Ok(()),
+                    },
+                    CursorPosition::OnInputBox(_) => {}
+                }
             }
         }
     }
 
     fn render(&mut self, frame: &mut Frame) {
-        self.tabs = vec![" Tab1 ", " Tab2 ", " Tab3 ", " Tab4 "]
-            .into_iter()
-            .map(|s| s.to_string())
-            .collect();
+        self.main_area = Rect::new(3, 4, frame.area().width - 6, frame.area().height - 5);
         Self::render_outline(frame);
         self.render_tabs(frame);
+        self.render_check_vocab_tab(frame);
     }
 
     fn render_outline(frame: &mut Frame) {
@@ -88,16 +125,36 @@ impl App {
             .style(Style::new().black().bg(Color::LightBlue))
             .highlight_style(Style::default().white().bold().bg(Color::Blue))
             .select(self.selected_tab_id as usize)
-            .divider(" ".bg(Color::Black))
+            .divider(" ".reset())
             .padding("", "");
         frame.render_widget(tab, tab_area);
+    }
+
+    fn render_check_vocab_tab(&mut self, frame: &mut Frame) {
+        let style = Style::new().light_blue().bg(Color::Blue);
+        let window = Block::bordered().border_style(style);
+        frame.render_widget(window, self.main_area);
+
+        let style = Style::new().light_blue().bold();
+        let unsel_style = Style::new().blue();
+        let input_box_area = Rect::new(
+            self.main_area.x + 5,
+            self.main_area.y + 3,
+            self.main_area.width - 10,
+            self.main_area.height - 6,
+        );
+
+        let mut input_box = InputBox::create(input_box_area, style, unsel_style, "Input");
+        input_box.select();
+        input_box.render(frame);
     }
 }
 
 fn main() -> Result<()> {
     color_eyre::install()?;
+    let app = App::new().set_tabs(vec!["Check Vocab", "Tab 2", "Tab 3"]);
 
-    ratatui::run(|terminal| App::new().run(terminal))
+    ratatui::run(|terminal| app.run(terminal))
 }
 
 /*

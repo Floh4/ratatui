@@ -4,6 +4,7 @@ use ratatui::prelude::{Color, Line, Modifier, Span, Text};
 use ratatui::style::Style;
 use ratatui::widgets::{Block, BorderType, Borders, Paragraph};
 
+#[derive(Debug)]
 pub struct InputBox {
     pub area: Rect,
     pub selected_style: Style,
@@ -13,6 +14,7 @@ pub struct InputBox {
     pub input: String,
 }
 
+#[derive(Debug)]
 pub enum InputMode {
     Normal,
     Editing,
