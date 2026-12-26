@@ -2,7 +2,7 @@ use color_eyre::Result;
 use crossterm::event::{self, KeyCode};
 use ratatui::DefaultTerminal;
 use ratatui::Frame;
-use ratatui::layout::Rect;
+use ratatui::layout::{Offset, Position, Rect};
 use ratatui::prelude::Stylize;
 use ratatui::style::{Color, Style};
 use ratatui::widgets::{Block, BorderType, Tabs};
@@ -12,12 +12,11 @@ mod input_box;
 use crate::input_box::InputBox;
 
 // Cursor
-use crossterm::cursor::*;
-use crossterm::execute;
-use std::io;
+mod cursor;
+use crate::cursor::Cursor;
 
 // struct for the App
-// - cursor_pos
+// - cursor
 // - selected_tab_id
 // (- colorscheme)
 //
@@ -25,17 +24,18 @@ use std::io;
 
 #[derive(Debug)]
 struct App {
-    cursor_pos: (u32, u32),
+    // For the tabs
     selected_tab_id: u32,
     tabs: Vec<String>,
+    // area to work with
     main_area: Rect,
-    cursor_position: CursorPosition, /*
-                                     Not a direct position. It is used for cursor behavior when pressing keys
-                                     */
+    // For the cursor
+    cursor: Cursor,
+    cursor_location: CursorLocation,
 }
 
 #[derive(Debug)]
-enum CursorPosition {
+enum CursorLocation {
     OnTabBar,
     OnInputBox(InputBox),
 }
@@ -44,11 +44,11 @@ impl App {
     // create a new app
     const fn new() -> Self {
         Self {
-            cursor_pos: (3, 3),
+            cursor: Cursor::new(),
             selected_tab_id: 0,
             tabs: vec![],
             main_area: Rect::new(0, 0, 10, 10),
-            cursor_position: CursorPosition::OnTabBar,
+            cursor_location: CursorLocation::OnTabBar,
         }
     }
 
@@ -66,28 +66,42 @@ impl App {
 
     // run the app
     fn run(mut self, terminal: &mut DefaultTerminal) -> Result<()> {
+        // Set standart Cursor
+        self.cursor.hide();
+
         // main loop
         loop {
-            // draw
+            // draw the frame
             terminal.draw(|frame| self.render(frame))?;
+
+            // render the cursor
+            self.cursor.render()?;
 
             // check user input
             if let Some(key) = event::read()?.as_key_press_event() {
-                match self.cursor_position {
-                    CursorPosition::OnTabBar => match key.code {
+                match self.cursor_location {
+                    // Control input when on Tab bar
+                    CursorLocation::OnTabBar => match key.code {
+                        // cycle left on the tabs
                         KeyCode::Left => {
                             self.selected_tab_id = (self.selected_tab_id + self.tabs.len() as u32
                                 - 1)
                                 % self.tabs.len() as u32
                         }
+
+                        // cycle right on the tabs
                         KeyCode::Right => {
                             self.selected_tab_id =
                                 (self.selected_tab_id + 1) % self.tabs.len() as u32
                         }
+
+                        // Check if quit
                         KeyCode::Char('q') => break Ok(()),
                         _ => break Ok(()),
                     },
-                    CursorPosition::OnInputBox(_) => {}
+
+                    // Control Input when on some Input Box
+                    CursorLocation::OnInputBox(_) => {}
                 }
             }
         }
@@ -97,10 +111,44 @@ impl App {
         self.main_area = Rect::new(3, 4, frame.area().width - 6, frame.area().height - 5);
         Self::render_outline(frame);
         self.render_tabs(frame);
-        self.render_check_vocab_tab(frame);
+
+        // render cursor
+        match self.cursor_location {
+            // Cursor is on the tab bar
+            CursorLocation::OnTabBar => {
+                // x and y are always 3 -> see method render_tabs
+                let mut pos = Position::new(3, 3);
+
+                // calculate x offset
+                let mut x_offset: u32 = 1; // offset 1 for better look
+                for i in 1..=self.selected_tab_id {
+                    // add the length of the tab names
+                    // when the id > 0
+                    x_offset += self.tabs[(i - 1) as usize].chars().count() as u32;
+                }
+                // add the offset of the space between the tabs
+                x_offset += self.selected_tab_id;
+
+                // apply the offset
+                pos = pos.offset(Offset::new(x_offset as i32, 0));
+
+                // move cursor to the position
+                self.cursor.move_to(pos.x, pos.y);
+            }
+            CursorLocation::OnInputBox(_) => {}
+        }
+
+        // match the tab id to render the right tab
+        match self.selected_tab_id {
+            0 => self.render_check_vocab_tab(frame),
+            1 => {}
+            2 => {}
+            _ => {}
+        }
     }
 
     fn render_outline(frame: &mut Frame) {
+        // render the Outline
         let vocab_trainer_border = Block::bordered()
             .border_type(BorderType::Rounded)
             .border_style(Style::new().yellow())
@@ -113,14 +161,19 @@ impl App {
         if self.tabs.len() == 0 {
             return;
         }
+
+        // render cursor, when on tab bar
+
         // width of the tab bar
         let mut tab_width = self.tabs.len() - 1; // add the space between the tabs
         for name in &self.tabs {
             tab_width += name.chars().count(); // add the length of the tab names
         }
+
         // size of tab bar
         let tab_area = Rect::new(3, 3, tab_width.try_into().unwrap(), 1);
 
+        // create tab bar and render
         let tab = Tabs::new(self.tabs.clone())
             .style(Style::new().black().bg(Color::LightBlue))
             .highlight_style(Style::default().white().bold().bg(Color::Blue))
