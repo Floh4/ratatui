@@ -1,0 +1,23 @@
+# Plan
+
+### How do i know, when checking for keyboard input, what objects the cursor can move to?
+
+I guess the position is unnecessary, because later in the render function it can render the cursor.
+
+But it needs the exact object the cursor moves to:
+
+ - If not then it could just move to any object if there are more than one on the tab...
+
+### --> The whole cursor move thing needs to be changed
+
+For the cursor to work correctly it needs all objects it can move to **before** checking for keyboard inputs
+
+### How to get all objects on the tab before checking for input?
+
+Maybe make a Struct that holds
+ - the position for the cursor when it moves to the object,
+ - the object (for example InputBox -> Different behavior when editing)
+ - In which direction it can next go to (up, down, left, right): to know what inputs to check...
+ - if it is the first object to move to from the tab bar: path...
+
+maybe store in the direction the next object it moves then to...
