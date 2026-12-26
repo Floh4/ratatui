@@ -13,6 +13,7 @@ use crate::input_box::InputBox;
 
 // Cursor
 mod cursor;
+use crate::cursor::Cursor;
 
 // struct for the App
 // - cursor_pos
@@ -23,15 +24,15 @@ mod cursor;
 
 #[derive(Debug)]
 struct App {
-    cursor_pos: (u32, u32),
+    cursor: Cursor,
     selected_tab_id: u32,
     tabs: Vec<String>,
     main_area: Rect,
-    cursor_position: CursorPosition, // Not a direct position. It is used for cursor behavior when pressing keys
+    cursor_location: CursorLocation,
 }
 
 #[derive(Debug)]
-enum CursorPosition {
+enum CursorLocation {
     OnTabBar,
     OnInputBox(InputBox),
 }
@@ -40,11 +41,11 @@ impl App {
     // create a new app
     const fn new() -> Self {
         Self {
-            cursor_pos: (3, 3),
+            cursor: Cursor::new(),
             selected_tab_id: 0,
             tabs: vec![],
             main_area: Rect::new(0, 0, 10, 10),
-            cursor_position: CursorPosition::OnTabBar,
+            cursor_location: CursorLocation::OnTabBar,
         }
     }
 
@@ -62,15 +63,24 @@ impl App {
 
     // run the app
     fn run(mut self, terminal: &mut DefaultTerminal) -> Result<()> {
+        self.cursor
+            .move_to(10, 10)
+            .show()
+            .enable_blinking()
+            .style_blinking_block();
+
         // main loop
         loop {
-            // draw
+            // draw the screen
             terminal.draw(|frame| self.render(frame))?;
+
+            // render the cursor
+            self.cursor.render()?;
 
             // check user input
             if let Some(key) = event::read()?.as_key_press_event() {
-                match self.cursor_position {
-                    CursorPosition::OnTabBar => match key.code {
+                match self.cursor_location {
+                    CursorLocation::OnTabBar => match key.code {
                         KeyCode::Left => {
                             self.selected_tab_id = (self.selected_tab_id + self.tabs.len() as u32
                                 - 1)
@@ -83,7 +93,7 @@ impl App {
                         KeyCode::Char('q') => break Ok(()),
                         _ => break Ok(()),
                     },
-                    CursorPosition::OnInputBox(_) => {}
+                    CursorLocation::OnInputBox(_) => {}
                 }
             }
         }

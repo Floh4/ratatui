@@ -148,7 +148,15 @@ impl Cursor {
     }
 
     pub fn render(&mut self) -> io::Result<()> {
-        execute!(io::stdout(), MoveTo(self.position.x, self.position.y))?;
+        execute!(
+            io::stdout(),
+            MoveTo(self.position.x, self.position.y),
+            // Test:
+            //EnableBlinking,
+            //SetCursorStyle::BlinkingBlock,
+            //Show
+        )?;
+
         match self.show {
             true => execute!(io::stdout(), Show)?,
             false => execute!(io::stdout(), Show)?,
@@ -160,17 +168,18 @@ impl Cursor {
         }
 
         match self.mode {
-            CursorMode::Default => Ok(execute!(io::stdout(), SetCursorStyle::DefaultUserShape)?),
-            CursorMode::BlinkingBlock => Ok(execute!(io::stdout(), SetCursorStyle::BlinkingBlock)?),
-            CursorMode::SteadyBlock => Ok(execute!(io::stdout(), SetCursorStyle::SteadyBlock)?),
+            CursorMode::Default => execute!(io::stdout(), SetCursorStyle::DefaultUserShape)?,
+            CursorMode::BlinkingBlock => execute!(io::stdout(), SetCursorStyle::BlinkingBlock)?,
+            CursorMode::SteadyBlock => execute!(io::stdout(), SetCursorStyle::SteadyBlock)?,
             CursorMode::BlinkingUnderScore => {
-                Ok(execute!(io::stdout(), SetCursorStyle::BlinkingUnderScore)?)
+                execute!(io::stdout(), SetCursorStyle::BlinkingUnderScore)?
             }
             CursorMode::SteadyUnderScore => {
-                Ok(execute!(io::stdout(), SetCursorStyle::SteadyUnderScore)?)
+                execute!(io::stdout(), SetCursorStyle::SteadyUnderScore)?
             }
-            CursorMode::BlinkingBar => Ok(execute!(io::stdout(), SetCursorStyle::BlinkingBar)?),
-            CursorMode::SteadyBar => Ok(execute!(io::stdout(), SetCursorStyle::SteadyBar)?),
+            CursorMode::BlinkingBar => execute!(io::stdout(), SetCursorStyle::BlinkingBar)?,
+            CursorMode::SteadyBar => execute!(io::stdout(), SetCursorStyle::SteadyBar)?,
         }
+        Ok(())
     }
 }
