@@ -135,6 +135,8 @@ impl App {
                 // move cursor to the position
                 self.cursor.move_to(pos.x, pos.y);
             }
+
+            // Cursor is on some input box
             CursorLocation::OnInputBox(_) => {}
         }
 
@@ -162,8 +164,6 @@ impl App {
             return;
         }
 
-        // render cursor, when on tab bar
-
         // width of the tab bar
         let mut tab_width = self.tabs.len() - 1; // add the space between the tabs
         for name in &self.tabs {
@@ -184,10 +184,12 @@ impl App {
     }
 
     fn render_check_vocab_tab(&mut self, frame: &mut Frame) {
+        // make a outline for the tab
         let style = Style::new().light_blue().bg(Color::Blue);
         let window = Block::bordered().border_style(style);
         frame.render_widget(window, self.main_area);
 
+        // set values for input box
         let style = Style::new().light_blue().bold();
         let unsel_style = Style::new().blue();
         let input_box_area = Rect::new(
@@ -197,6 +199,7 @@ impl App {
             self.main_area.height - 6,
         );
 
+        // render input box
         let mut input_box = InputBox::create(input_box_area, style, unsel_style, "Input");
         input_box.select();
         input_box.render(frame);
