@@ -21,3 +21,16 @@ Maybe make a Struct that holds
  - if it is the first object to move to from the tab bar: path...
 
 maybe store in the direction the next object it moves then to...
+
+## Another Idea
+
+struct Hitbox:
+
+- hitbox: Rect
+- object: eg. a InputBox
+
+Use a function to get the nearest hitbox from a vec
+
+all Hitboxes are stored inside App in a vec
+
+
