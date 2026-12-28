@@ -15,6 +15,9 @@ use crate::input_box::InputBox;
 mod cursor;
 use crate::cursor::Cursor;
 
+// Hitbox
+mod hitbox;
+
 // struct for the App
 // - cursor
 // - selected_tab_id
@@ -40,31 +43,6 @@ enum CursorLocation {
     OnInputBox(InputBox),
 }
 
-//#[derive(Debug)]
-//struct Hitbox {
-//    hitbox: Rect,
-//    object: Object,
-//}
-//
-//#[derive(Debug)]
-//enum Object {
-//    TabBar,
-//    InputBox(InputBox),
-//}
-//
-//impl Hitbox {
-//    const fn new() -> Self {
-//        Hitbox {
-//            hitbox: Rect::new(0, 0, 1, 1),
-//            object: TabBar,
-//        }
-//    }
-//
-//    fn get_nearest_top(&self, hitboxes: &mut Vec<Hitboxes>) -> Hitbox {
-//        for i in hitboxes ...
-//    }
-//} 
-//
 impl App {
     // create a new app
     const fn new() -> Self {
