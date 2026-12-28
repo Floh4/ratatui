@@ -33,4 +33,41 @@ Use a function to get the nearest hitbox from a vec
 
 all Hitboxes are stored inside App in a vec
 
+## Idea 3
+
+App holds vec of objects of the current screen.
+
+Hitbox struct contains:
+- cursor position
+- object
+- is_current_hitbox: bool
+
+impl hitbox:
+ 
+- fn new(object, cursor_pos) 
+- fn default: creates a default hitbox
+- fn get_next_hitbox(direction, hitboxes)
+- fn move_to(new_hitbox)
+- fn move_cursor things...
+
+object:
+
+- input box
+- default
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
