@@ -45,63 +45,71 @@ impl Hitbox<'_> {
         }
     }
 
-    pub fn get_next_hitbox(
-        direction: Direction,
-        hitboxes: &Vec<Hitbox>,
-    ) -> Result<Self, HitboxError> {
-        if hitboxes.is_empty() {
-            return Err(HitboxError::NoHitboxesProvided(
-                "received empty vector!".to_string(),
-            ));
-        }
-        let mut current_hitbox;
-        let mut iter = hitboxes.iter();
-        loop {
-            let hitbox_wrapped = iter.next();
-            match hitbox_wrapped {
-                Some(hitbox) => {
-                    if hitbox.is_selected {
-                        current_hitbox = hitbox;
-                    }
-                }
-                None => {
-                    return Err(HitboxError::NoSelectedHitbox(
-                        "No hitbox is selected".to_string(),
-                    ));
-                }
-            }
-        }
-
-        // TODO: Get the nearest hitbox in specified direction
-        // The position from where it checks the nearest should centered in the middle of the hitbox
-        // if eg. a hitbox if slightly above but more to the left then it wont return that
-        // if nothing could be found -> return current_hitbox
-        match direction {
-            Direction::Up => {
-                // check for hitboxes above current
-                for hitbox in hitboxes {
-                    if hitbox == current_hitbox {
-                        continue;
-                    }
-                    // center the position of the hitbox
-                    let centered = hitbox.centered_pos();
-                    // centered position from the current hitbox
-                    let centered_current = current_hitbox.centered_pos();
-                }
-            }
-            Direction::Right => {}
-            Direction::Down => {}
-            Direction::Left => {}
-        }
-        Ok(Hitbox::new())
-    }
-
     fn centered_pos(&self) -> Position {
         self.hitbox.as_position().offset(Offset::new(
             (self.hitbox.width / 2).into(),
             (self.hitbox.height / 2).into(),
         ))
     }
+}
+
+pub fn get_next_hitbox<'a>(
+    direction: Direction,
+    hitboxes: &'a Vec<Hitbox>,
+) -> Result<&'a Hitbox<'a>, HitboxError> {
+    if hitboxes.is_empty() {
+        return Err(HitboxError::NoHitboxesProvided(
+            "received empty vector!".to_string(),
+        ));
+    }
+    let mut current_hitbox;
+    let mut iter = hitboxes.iter();
+    loop {
+        let hitbox_wrapped = iter.next();
+        match hitbox_wrapped {
+            Some(hitbox) => {
+                if hitbox.is_selected {
+                    current_hitbox = hitbox;
+                    break;
+                }
+            }
+            None => {
+                return Err(HitboxError::NoSelectedHitbox(
+                    "No hitbox is selected".to_string(),
+                ));
+            }
+        }
+    }
+
+    // TODO: Get the nearest hitbox in specified direction
+    // The position from where it checks the nearest should centered in the middle of the hitbox
+    // if eg. a hitbox if slightly above but more to the left then it wont return that
+    // if nothing could be found -> return current_hitbox
+    match direction {
+        Direction::Up => {
+            // check for hitboxes above current
+            for hitbox in hitboxes {
+                if hitbox == current_hitbox {
+                    continue;
+                }
+                // center the position of the hitbox
+                let centered = hitbox.centered_pos();
+                // centered position from the current hitbox
+                let centered_current = current_hitbox.centered_pos();
+
+                // Note that y is inverted
+                let diff_x = (centered.x as i32 - centered_current.x as i32).abs();
+                let diff_y = (centered.y as i32 - centered_current.y as i32).abs();
+                if centered_current.y > centered.y && diff_x < diff_y {
+                    return Ok(hitbox);
+                }
+            }
+        }
+        Direction::Right => {}
+        Direction::Down => {}
+        Direction::Left => {}
+    }
+    Ok(current_hitbox)
 }
 
 impl AddHitbox for InputBox {
