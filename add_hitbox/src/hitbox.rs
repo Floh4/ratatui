@@ -121,25 +121,18 @@ pub fn get_closest_hitbox<'a>(
         Direction::Up => {
             // check for hitboxes above current
             for hitbox in hitboxes {
-                //                println!("{:?}", hitbox);
                 if hitbox == current_hitbox {
-                    //                    println!("hitbox == current_hitbox");
                     continue;
                 }
-                // center the position of the hitbox
+                // centered position of the hitbox
                 let centered = hitbox.centered_pos();
-                //                println!("{:?}", centered);
                 // centered position from the current hitbox
                 let centered_current = current_hitbox.centered_pos();
-                //                println!("{:?}", centered_current);
 
                 // Note that y is inverted
                 let diff_x = (centered.x as i32 - centered_current.x as i32).abs();
-                //                println!("diff_x: {}", diff_x);
                 let diff_y = (centered.y as i32 - centered_current.y as i32).abs();
-                //                println!("diff_y: {}", diff_y);
                 if centered_current.y > centered.y && diff_x < diff_y {
-                    //                    println!("is above");
                     // check if hitbox is the nearest
                     if current_hitbox.get_distance(centered)
                         < current_hitbox.get_distance(nearest.centered_pos())
@@ -161,13 +154,14 @@ pub fn get_closest_hitbox<'a>(
 
                 let diff_x = (centered.x as i32 - centered_current.x as i32).abs();
                 let diff_y = (centered.y as i32 - centered_current.y as i32).abs();
-                //                println!("{:?}", hitbox);
-                //                println!("{:?}", centered);
-                //                println!("{:?}", centered_current);
-                //                println!("diff_x: {}", diff_x);
-                //                println!("diff_y: {}", diff_y);
                 if centered_current.x < centered.x && diff_x > diff_y {
-                    return Ok(hitbox);
+                    if current_hitbox.get_distance(centered)
+                        < current_hitbox.get_distance(nearest.centered_pos())
+                        || current_hitbox == nearest
+                    {
+                        nearest = hitbox;
+                        did_found_nearest = true;
+                    }
                 }
             }
         }
@@ -181,13 +175,14 @@ pub fn get_closest_hitbox<'a>(
 
                 let diff_x = (centered.x as i32 - centered_current.x as i32).abs();
                 let diff_y = (centered.y as i32 - centered_current.y as i32).abs();
-                //                println!("{:?}", hitbox);
-                //                println!("{:?}", centered);
-                //                println!("{:?}", centered_current);
-                //                println!("diff_x: {}", diff_x);
-                //                println!("diff_y: {}", diff_y);
                 if centered_current.y < centered.y && diff_x < diff_y {
-                    return Ok(hitbox);
+                    if current_hitbox.get_distance(centered)
+                        < current_hitbox.get_distance(nearest.centered_pos())
+                        || current_hitbox == nearest
+                    {
+                        nearest = hitbox;
+                        did_found_nearest = true;
+                    }
                 }
             }
         }
@@ -201,13 +196,14 @@ pub fn get_closest_hitbox<'a>(
 
                 let diff_x = (centered.x as i32 - centered_current.x as i32).abs();
                 let diff_y = (centered.y as i32 - centered_current.y as i32).abs();
-                //                println!("{:?}", hitbox);
-                //                println!("{:?}", centered);
-                //                println!("{:?}", centered_current);
-                //                println!("diff_x: {}", diff_x);
-                //                println!("diff_y: {}", diff_y);
                 if centered_current.x > centered.x && diff_x > diff_y {
-                    return Ok(hitbox);
+                    if current_hitbox.get_distance(centered)
+                        < current_hitbox.get_distance(nearest.centered_pos())
+                        || current_hitbox == nearest
+                    {
+                        nearest = hitbox;
+                        did_found_nearest = true;
+                    }
                 }
             }
         }
@@ -298,4 +294,121 @@ fn test_get_next_hitbox() {
     );
     assert_eq!(get_closest_hitbox(Direction::Down, &hitboxes), Ok(&hitbox5));
     assert_eq!(get_closest_hitbox(Direction::Left, &hitboxes), Ok(&hitbox5));
+
+    // right one is selected + scrambeled vec
+    let hitbox1 = Hitbox::create(Position::new(1, 2), Rect::new(10, 5, 5, 5));
+    let hitbox2 = Hitbox::create(Position::new(3, 4), Rect::new(10, 10, 5, 5));
+    let hitbox3 = Hitbox::create(Position::new(5, 6), Rect::new(5, 10, 5, 5));
+    let hitbox4 = Hitbox::create(Position::new(7, 8), Rect::new(15, 10, 5, 5)).select();
+    let hitbox5 = Hitbox::create(Position::new(9, 9), Rect::new(10, 15, 5, 5));
+
+    let hitboxes = vec![
+        hitbox4.clone(),
+        hitbox3.clone(),
+        hitbox1.clone(),
+        hitbox5.clone(),
+        hitbox2.clone(),
+    ];
+
+    assert_eq!(get_closest_hitbox(Direction::Up, &hitboxes), Ok(&hitbox4));
+    assert_eq!(
+        get_closest_hitbox(Direction::Right, &hitboxes),
+        Ok(&hitbox4)
+    );
+    assert_eq!(get_closest_hitbox(Direction::Down, &hitboxes), Ok(&hitbox4));
+    assert_eq!(get_closest_hitbox(Direction::Left, &hitboxes), Ok(&hitbox2));
+
+    // upper one is selected + scrambeled vec
+    let hitbox1 = Hitbox::create(Position::new(1, 2), Rect::new(10, 5, 5, 5)).select();
+    let hitbox2 = Hitbox::create(Position::new(3, 4), Rect::new(10, 10, 5, 5));
+    let hitbox3 = Hitbox::create(Position::new(5, 6), Rect::new(5, 10, 5, 5));
+    let hitbox4 = Hitbox::create(Position::new(7, 8), Rect::new(15, 10, 5, 5));
+    let hitbox5 = Hitbox::create(Position::new(9, 9), Rect::new(10, 15, 5, 5));
+
+    let hitboxes = vec![
+        hitbox5.clone(),
+        hitbox1.clone(),
+        hitbox4.clone(),
+        hitbox2.clone(),
+        hitbox3.clone(),
+    ];
+
+    assert_eq!(get_closest_hitbox(Direction::Up, &hitboxes), Ok(&hitbox1));
+    assert_eq!(
+        get_closest_hitbox(Direction::Right, &hitboxes),
+        Ok(&hitbox1)
+    );
+    assert_eq!(get_closest_hitbox(Direction::Down, &hitboxes), Ok(&hitbox2));
+    assert_eq!(get_closest_hitbox(Direction::Left, &hitboxes), Ok(&hitbox1));
+
+    // upper one is selected + scrambeled vec
+    let hitbox1 = Hitbox::create(Position::new(1, 2), Rect::new(10, 5, 5, 5));
+    let hitbox2 = Hitbox::create(Position::new(3, 4), Rect::new(10, 10, 5, 5));
+    let hitbox3 = Hitbox::create(Position::new(5, 6), Rect::new(5, 10, 5, 5));
+    let hitbox4 = Hitbox::create(Position::new(7, 8), Rect::new(15, 10, 5, 5));
+    let hitbox5 = Hitbox::create(Position::new(9, 9), Rect::new(10, 15, 5, 5));
+
+    let hitboxes = vec![
+        hitbox5.clone(),
+        hitbox1.clone(),
+        hitbox4.clone(),
+        hitbox2.clone(),
+        hitbox3.clone(),
+    ];
+
+    match get_closest_hitbox(Direction::Up, &hitboxes) {
+        Err(e) => match e {
+            HitboxError::NoSelectedHitbox(s) => assert!(true, "{}", s),
+            _ => assert!(false, "should have been a NoSelectedHitbox Error"),
+        },
+        _ => assert!(false, "should have not worked"),
+    }
+
+    match get_closest_hitbox(Direction::Down, &hitboxes) {
+        Err(e) => match e {
+            HitboxError::NoSelectedHitbox(s) => assert!(true, "{}", s),
+            _ => assert!(false, "should have been a NoSelectedHitbox Error"),
+        },
+        _ => assert!(false, "should have not worked"),
+    }
+
+    match get_closest_hitbox(Direction::Left, &hitboxes) {
+        Err(e) => match e {
+            HitboxError::NoSelectedHitbox(s) => assert!(true, "{}", s),
+            _ => assert!(false, "should have been a NoSelectedHitbox Error"),
+        },
+        _ => assert!(false, "should have not worked"),
+    }
+
+    match get_closest_hitbox(Direction::Right, &hitboxes) {
+        Err(e) => match e {
+            HitboxError::NoSelectedHitbox(s) => assert!(true, "{}", s),
+            _ => assert!(false, "should have been a NoSelectedHitbox Error"),
+        },
+        _ => assert!(false, "should have not worked"),
+    }
+
+    let hitboxes = vec![];
+
+    // Test empty vec
+    match get_closest_hitbox(Direction::Up, &hitboxes) {
+        Err(e) => match e {
+            HitboxError::NoSelectedHitbox(s) => {
+                assert!(false, "should have been NoHitboxesProvided Error: {}", s)
+            }
+            HitboxError::NoHitboxesProvided(s) => assert!(true, "{}", s),
+        },
+        _ => assert!(false, "should have not worked"),
+    }
+
+    let hitbox1 = Hitbox::create(Position::new(1, 2), Rect::new(10, 5, 5, 5)).select();
+    let hitboxes = vec![hitbox1.clone()];
+
+    assert_eq!(get_closest_hitbox(Direction::Up, &hitboxes), Ok(&hitbox1));
+    assert_eq!(get_closest_hitbox(Direction::Down, &hitboxes), Ok(&hitbox1));
+    assert_eq!(get_closest_hitbox(Direction::Left, &hitboxes), Ok(&hitbox1));
+    assert_eq!(
+        get_closest_hitbox(Direction::Right, &hitboxes),
+        Ok(&hitbox1)
+    );
 }
