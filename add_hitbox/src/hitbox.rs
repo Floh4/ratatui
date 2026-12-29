@@ -2,7 +2,7 @@
 use crate::input_box::InputBox;
 use ratatui::layout::{Offset, Position, Rect};
 
-#[derive(Debug, PartialEq)]
+#[derive(Debug, PartialEq, Clone)]
 pub struct Hitbox<'a> {
     pub cursor_pos: Position,
     pub hitbox: Rect,
@@ -10,7 +10,7 @@ pub struct Hitbox<'a> {
     is_selected: bool,
 }
 
-#[derive(Debug, PartialEq)]
+#[derive(Debug, PartialEq, Clone)]
 pub enum Object<'a> {
     TabBar,
     InputBox(&'a InputBox),
@@ -25,7 +25,7 @@ pub enum Direction {
     Left,
 }
 
-#[derive(Debug)]
+#[derive(Debug, PartialEq)]
 pub enum HitboxError {
     NoSelectedHitbox(String),
     NoHitboxesProvided(String),
@@ -78,7 +78,7 @@ impl AddHitbox for InputBox {
     }
 }
 
-pub fn get_next_hitbox<'a>(
+pub fn get_nearest_hitbox<'a>(
     direction: Direction,
     hitboxes: &'a Vec<Hitbox>,
 ) -> Result<&'a Hitbox<'a>, HitboxError> {
@@ -111,18 +111,25 @@ pub fn get_next_hitbox<'a>(
         Direction::Up => {
             // check for hitboxes above current
             for hitbox in hitboxes {
+//                println!("{:?}", hitbox);
                 if hitbox == current_hitbox {
+//                    println!("hitbox == current_hitbox");
                     continue;
                 }
                 // center the position of the hitbox
                 let centered = hitbox.centered_pos();
+//                println!("{:?}", centered);
                 // centered position from the current hitbox
                 let centered_current = current_hitbox.centered_pos();
+//                println!("{:?}", centered_current);
 
                 // Note that y is inverted
                 let diff_x = (centered.x as i32 - centered_current.x as i32).abs();
+//                println!("diff_x: {}", diff_x);
                 let diff_y = (centered.y as i32 - centered_current.y as i32).abs();
+//                println!("diff_y: {}", diff_y);
                 if centered_current.y > centered.y && diff_x < diff_y {
+//                    println!("is above");
                     return Ok(hitbox);
                 }
             }
@@ -137,6 +144,11 @@ pub fn get_next_hitbox<'a>(
 
                 let diff_x = (centered.x as i32 - centered_current.x as i32).abs();
                 let diff_y = (centered.y as i32 - centered_current.y as i32).abs();
+//                println!("{:?}", hitbox);
+//                println!("{:?}", centered);
+//                println!("{:?}", centered_current);
+//                println!("diff_x: {}", diff_x);
+//                println!("diff_y: {}", diff_y);
                 if centered_current.x < centered.x && diff_x > diff_y {
                     return Ok(hitbox);
                 }
@@ -152,6 +164,11 @@ pub fn get_next_hitbox<'a>(
 
                 let diff_x = (centered.x as i32 - centered_current.x as i32).abs();
                 let diff_y = (centered.y as i32 - centered_current.y as i32).abs();
+//                println!("{:?}", hitbox);
+//                println!("{:?}", centered);
+//                println!("{:?}", centered_current);
+//                println!("diff_x: {}", diff_x);
+//                println!("diff_y: {}", diff_y);
                 if centered_current.y < centered.y && diff_x < diff_y {
                     return Ok(hitbox);
                 }
@@ -167,6 +184,11 @@ pub fn get_next_hitbox<'a>(
 
                 let diff_x = (centered.x as i32 - centered_current.x as i32).abs();
                 let diff_y = (centered.y as i32 - centered_current.y as i32).abs();
+//                println!("{:?}", hitbox);
+//                println!("{:?}", centered);
+//                println!("{:?}", centered_current);
+//                println!("diff_x: {}", diff_x);
+//                println!("diff_y: {}", diff_y);
                 if centered_current.x > centered.x && diff_x > diff_y {
                     return Ok(hitbox);
                 }
@@ -183,4 +205,50 @@ fn test_create_new_hitbox() {
     assert_eq!(hitbox.cursor_pos, Position::new(5, 10));
     assert_eq!(hitbox.hitbox, Rect::new(2, 6, 20, 17));
     assert_eq!(hitbox.is_selected, true);
+}
+
+#[test]
+fn test_get_next_hitbox() {
+    // middle one is selected
+    let hitbox1 = Hitbox::create(Position::new(1, 2), Rect::new(10, 5, 5, 5));
+    let hitbox2 = Hitbox::create(Position::new(3, 4), Rect::new(10, 10, 5, 5)).select();
+    let hitbox3 = Hitbox::create(Position::new(5, 6), Rect::new(5, 10, 5, 5));
+    let hitbox4 = Hitbox::create(Position::new(7, 8), Rect::new(15, 10, 5, 5));
+    let hitbox5 = Hitbox::create(Position::new(9, 9), Rect::new(10, 15, 5, 5));
+
+    let hitboxes = vec![hitbox1.clone(), hitbox2.clone(), hitbox3.clone(), hitbox4.clone(), hitbox5.clone()];
+    
+    assert_eq!(get_nearest_hitbox(Direction::Up, &hitboxes), Ok(&hitbox1));
+    assert_eq!(get_nearest_hitbox(Direction::Right, &hitboxes), Ok(&hitbox4));
+    assert_eq!(get_nearest_hitbox(Direction::Down, &hitboxes), Ok(&hitbox5));
+    assert_eq!(get_nearest_hitbox(Direction::Left, &hitboxes), Ok(&hitbox3));
+
+    // left one is selected
+    let hitbox1 = Hitbox::create(Position::new(1, 2), Rect::new(10, 5, 5, 5));
+    let hitbox2 = Hitbox::create(Position::new(3, 4), Rect::new(10, 10, 5, 5));
+    let hitbox3 = Hitbox::create(Position::new(5, 6), Rect::new(5, 10, 5, 5)).select();
+    let hitbox4 = Hitbox::create(Position::new(7, 8), Rect::new(15, 10, 5, 5));
+    let hitbox5 = Hitbox::create(Position::new(9, 9), Rect::new(10, 15, 5, 5));
+
+    let hitboxes = vec![hitbox1.clone(), hitbox2.clone(), hitbox3.clone(), hitbox4.clone(), hitbox5.clone()];
+
+    assert_eq!(get_nearest_hitbox(Direction::Up, &hitboxes), Ok(&hitbox3));
+    assert_eq!(get_nearest_hitbox(Direction::Right, &hitboxes), Ok(&hitbox2));
+    assert_eq!(get_nearest_hitbox(Direction::Down, &hitboxes), Ok(&hitbox3));
+    assert_eq!(get_nearest_hitbox(Direction::Left, &hitboxes), Ok(&hitbox3));
+
+    // lowest one selected
+    let hitbox1 = Hitbox::create(Position::new(1, 2), Rect::new(10, 5, 5, 5));
+    let hitbox2 = Hitbox::create(Position::new(3, 4), Rect::new(10, 10, 5, 5));
+    let hitbox3 = Hitbox::create(Position::new(5, 6), Rect::new(5, 10, 5, 5));
+    let hitbox4 = Hitbox::create(Position::new(7, 8), Rect::new(15, 10, 5, 5));
+    let hitbox5 = Hitbox::create(Position::new(9, 9), Rect::new(10, 15, 5, 5)).select();
+
+    let hitboxes = vec![hitbox1.clone(), hitbox2.clone(), hitbox3.clone(), hitbox4.clone(), hitbox5.clone()];
+
+    assert_eq!(get_nearest_hitbox(Direction::Up, &hitboxes), Ok(&hitbox2));
+    assert_eq!(get_nearest_hitbox(Direction::Right, &hitboxes), Ok(&hitbox5));
+    assert_eq!(get_nearest_hitbox(Direction::Down, &hitboxes), Ok(&hitbox5));
+    assert_eq!(get_nearest_hitbox(Direction::Left, &hitboxes), Ok(&hitbox5));
+
 }
