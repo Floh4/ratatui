@@ -40,9 +40,23 @@ impl Hitbox<'_> {
         Hitbox {
             cursor_pos: Position::new(0, 0),
             hitbox: Rect::new(0, 0, 1, 1),
-            object: Object::TabBar,
+            object: Object::Default,
             is_selected: false,
         }
+    }
+
+    pub const fn create(cursor_pos: Position, area: Rect) -> Self {
+        Hitbox {
+            cursor_pos,
+            hitbox: area,
+            object: Object::Default,
+            is_selected: false,
+        }
+    }
+
+    pub fn select(mut self) -> Self {
+        self.is_selected = true;
+        self
     }
 
     fn centered_pos(&self) -> Position {
@@ -50,6 +64,17 @@ impl Hitbox<'_> {
             (self.hitbox.width / 2).into(),
             (self.hitbox.height / 2).into(),
         ))
+    }
+}
+
+impl AddHitbox for InputBox {
+    fn new(&self) -> Hitbox<'_> {
+        Hitbox {
+            cursor_pos: Position::new(self.area.x, self.area.y),
+            hitbox: self.area,
+            object: Object::InputBox(&self),
+            is_selected: false,
+        }
     }
 }
 
@@ -63,7 +88,7 @@ pub fn get_next_hitbox<'a>(
         ));
     }
 
-    let mut current_hitbox;
+    let current_hitbox;
     let mut iter = hitboxes.iter();
     loop {
         let hitbox_wrapped = iter.next();
@@ -151,59 +176,11 @@ pub fn get_next_hitbox<'a>(
     Ok(current_hitbox)
 }
 
-impl AddHitbox for InputBox {
-    fn new(&self) -> Hitbox<'_> {
-        Hitbox {
-            cursor_pos: Position::new(self.area.x, self.area.y),
-            hitbox: self.area,
-            object: Object::InputBox(&self),
-            is_selected: false,
-        }
-    }
+// Test get_next_hitbox
+#[test]
+fn test_create_new_hitbox() {
+    let hitbox = Hitbox::create(Position::new(5, 10), Rect::new(2, 6, 20, 17)).select();
+    assert_eq!(hitbox.cursor_pos, Position::new(5, 10));
+    assert_eq!(hitbox.hitbox, Rect::new(2, 6, 20, 17));
+    assert_eq!(hitbox.is_selected, true);
 }
-
-//#[derive(Debug)]
-//pub struct Hitbox {
-//    pub cursor_pos: Position,
-//    pub hitbox: Rect,
-//    pub object: Object,
-//    is_selected: bool,
-//}
-//
-//#[derive(Debug)]
-//pub enum Object {
-//    TabBar,
-//    InputBox(InputBox),
-//    Default,
-//}
-//
-//pub trait AddHitbox {
-//    type Object;
-//
-//    fn new(self, object: Self::Object) -> Hitbox;
-//    //fn new(&self) -> Hitbox;
-//}
-//
-//impl Hitbox {
-//    pub const fn new() -> Self {
-//        Hitbox {
-//            cursor_pos: Position::new(0, 0),
-//            hitbox: Rect::new(0, 0, 1, 1),
-//            object: Object::TabBar,
-//            is_selected: false,
-//        }
-//    }
-//}
-//
-//impl AddHitbox for InputBox {
-//    type Object = InputBox;
-//
-//    fn new(self, object: InputBox) -> Hitbox {
-//        Hitbox {
-//            cursor_pos: Position::new(self.area.x, self.area.y),
-//            hitbox: self.area,
-//            object: Object::InputBox(self),
-//            is_selected: false,
-//        }
-//    }
-//}
