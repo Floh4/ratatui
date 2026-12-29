@@ -1,8 +1,8 @@
 // Hitbox module
 use crate::input_box::InputBox;
-use ratatui::layout::{Position, Rect};
+use ratatui::layout::{Offset, Position, Rect};
 
-#[derive(Debug)]
+#[derive(Debug, PartialEq)]
 pub struct Hitbox<'a> {
     pub cursor_pos: Position,
     pub hitbox: Rect,
@@ -10,7 +10,7 @@ pub struct Hitbox<'a> {
     is_selected: bool,
 }
 
-#[derive(Debug)]
+#[derive(Debug, PartialEq)]
 pub enum Object<'a> {
     TabBar,
     InputBox(&'a InputBox),
@@ -23,6 +23,12 @@ pub enum Direction {
     Right,
     Down,
     Left,
+}
+
+#[derive(Debug)]
+pub enum HitboxError {
+    NoSelectedHitbox(String),
+    NoHitboxesProvided(String),
 }
 
 pub trait AddHitbox {
@@ -39,14 +45,33 @@ impl Hitbox<'_> {
         }
     }
 
-    pub fn get_next_hitbox(direction: Direction, hitboxes: &mut Vec<Hitbox>) /*-> Self */
-    {
+    pub fn get_next_hitbox(
+        direction: Direction,
+        hitboxes: &Vec<Hitbox>,
+    ) -> Result<Self, HitboxError> {
+        if hitboxes.is_empty() {
+            return Err(HitboxError::NoHitboxesProvided(
+                "received empty vector!".to_string(),
+            ));
+        }
         let mut current_hitbox;
-        for hitbox in hitboxes {
-            if hitbox.is_selected {
-                current_hitbox = hitbox;
+        let mut iter = hitboxes.iter();
+        loop {
+            let hitbox_wrapped = iter.next();
+            match hitbox_wrapped {
+                Some(hitbox) => {
+                    if hitbox.is_selected {
+                        current_hitbox = hitbox;
+                    }
+                }
+                None => {
+                    return Err(HitboxError::NoSelectedHitbox(
+                        "No hitbox is selected".to_string(),
+                    ));
+                }
             }
         }
+
         // TODO: Get the nearest hitbox in specified direction
         // The position from where it checks the nearest should centered in the middle of the hitbox
         // if eg. a hitbox if slightly above but more to the left then it wont return that
@@ -54,11 +79,22 @@ impl Hitbox<'_> {
         match direction {
             Direction::Up => {
                 // check for hitboxes above current
+                for hitbox in hitboxes {
+                    if hitbox == current_hitbox {
+                        continue;
+                    }
+                    // center the position of the hitbox
+                    let centered = hitbox.hitbox.as_position().offset(Offset::new(
+                        (hitbox.hitbox.width / 2).into(),
+                        (hitbox.hitbox.height / 2).into(),
+                    ));
+                }
             }
             Direction::Right => {}
             Direction::Down => {}
             Direction::Left => {}
         }
+        Ok(Hitbox::new())
     }
 }
 
