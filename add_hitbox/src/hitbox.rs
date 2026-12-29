@@ -62,6 +62,7 @@ pub fn get_next_hitbox<'a>(
             "received empty vector!".to_string(),
         ));
     }
+
     let mut current_hitbox;
     let mut iter = hitboxes.iter();
     loop {
@@ -81,10 +82,6 @@ pub fn get_next_hitbox<'a>(
         }
     }
 
-    // TODO: Get the nearest hitbox in specified direction
-    // The position from where it checks the nearest should centered in the middle of the hitbox
-    // if eg. a hitbox if slightly above but more to the left then it wont return that
-    // if nothing could be found -> return current_hitbox
     match direction {
         Direction::Up => {
             // check for hitboxes above current
@@ -105,9 +102,51 @@ pub fn get_next_hitbox<'a>(
                 }
             }
         }
-        Direction::Right => {}
-        Direction::Down => {}
-        Direction::Left => {}
+        Direction::Right => {
+            for hitbox in hitboxes {
+                if hitbox == current_hitbox {
+                    continue;
+                }
+                let centered = hitbox.centered_pos();
+                let centered_current = current_hitbox.centered_pos();
+
+                let diff_x = (centered.x as i32 - centered_current.x as i32).abs();
+                let diff_y = (centered.y as i32 - centered_current.y as i32).abs();
+                if centered_current.x < centered.x && diff_x > diff_y {
+                    return Ok(hitbox);
+                }
+            }
+        }
+        Direction::Down => {
+            for hitbox in hitboxes {
+                if hitbox == current_hitbox {
+                    continue;
+                }
+                let centered = hitbox.centered_pos();
+                let centered_current = current_hitbox.centered_pos();
+
+                let diff_x = (centered.x as i32 - centered_current.x as i32).abs();
+                let diff_y = (centered.y as i32 - centered_current.y as i32).abs();
+                if centered_current.y < centered.y && diff_x < diff_y {
+                    return Ok(hitbox);
+                }
+            }
+        }
+        Direction::Left => {
+            for hitbox in hitboxes {
+                if hitbox == current_hitbox {
+                    continue;
+                }
+                let centered = hitbox.centered_pos();
+                let centered_current = current_hitbox.centered_pos();
+
+                let diff_x = (centered.x as i32 - centered_current.x as i32).abs();
+                let diff_y = (centered.y as i32 - centered_current.y as i32).abs();
+                if centered_current.x > centered.x && diff_x > diff_y {
+                    return Ok(hitbox);
+                }
+            }
+        }
     }
     Ok(current_hitbox)
 }
