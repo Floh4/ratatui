@@ -84,10 +84,9 @@ impl Hitbox<'_> {
                         continue;
                     }
                     // center the position of the hitbox
-                    let centered = hitbox.hitbox.as_position().offset(Offset::new(
-                        (hitbox.hitbox.width / 2).into(),
-                        (hitbox.hitbox.height / 2).into(),
-                    ));
+                    let centered = hitbox.centered_pos();
+                    // centered position from the current hitbox
+                    let centered_current = current_hitbox.centered_pos();
                 }
             }
             Direction::Right => {}
@@ -95,6 +94,13 @@ impl Hitbox<'_> {
             Direction::Left => {}
         }
         Ok(Hitbox::new())
+    }
+
+    fn centered_pos(&self) -> Position {
+        self.hitbox.as_position().offset(Offset::new(
+            (self.hitbox.width / 2).into(),
+            (self.hitbox.height / 2).into(),
+        ))
     }
 }
 
