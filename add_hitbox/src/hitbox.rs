@@ -32,7 +32,7 @@ pub enum HitboxError {
 }
 
 pub trait AddHitbox {
-    fn new(&self) -> Hitbox<'_>;
+    fn add_hitbox(&self) -> Hitbox<'_>;
 }
 
 impl Hitbox<'_> {
@@ -76,7 +76,7 @@ impl Hitbox<'_> {
 }
 
 impl AddHitbox for InputBox {
-    fn new(&self) -> Hitbox<'_> {
+    fn add_hitbox(&self) -> Hitbox<'_> {
         Hitbox {
             cursor_pos: Position::new(self.area.x, self.area.y),
             hitbox: self.area,

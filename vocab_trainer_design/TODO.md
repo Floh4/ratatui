@@ -56,18 +56,14 @@ object:
 - default
 
 
+### Does it make sense to control the cursor just over the Hitbox?
+
+`+` 
+- impl also non custom modules: eg. tab
+- probably easier to not get bugs, because only the hitbox controls the cursor
 
 
-
-
-
-
-
-
-
-
-
-
-
+`-` 
+- less control over the cursor: eg. inputbox when typing and moving cursor around
 
 
